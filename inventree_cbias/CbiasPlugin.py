@@ -43,10 +43,16 @@ class CbiasPlugin(SettingsMixin, UserInterfaceMixin, InvenTreePlugin):
     SETTINGS = {
         **{key: {'name': f'{default} parameter', 'description': description, 'default': default}
            for key, default, description in PARAMETER_SETTINGS.values()},
+        'DETECTION_PARAMETER': {
+            'name': 'Capacitor detection parameter',
+            'description': 'Parameter whose presence identifies a capacitor. Leave blank to use the nominal '
+                           'capacitance parameter. Category and bias-parameter matches still apply.',
+            'default': '',
+        },
         'CATEGORY_KEYWORD': {
             'name': 'Capacitor category keyword',
             'description': 'The panel shows on parts whose category path contains this (any case), and on parts '
-                           'with a Capacitance, Cbias or Cbias Curve parameter',
+                           'with a matching detection, Cbias or Cbias Curve parameter',
             'default': 'capacitor',
         },
     }
@@ -87,7 +93,8 @@ class CbiasPlugin(SettingsMixin, UserInterfaceMixin, InvenTreePlugin):
             keyword = (self.get_setting('CATEGORY_KEYWORD') or '').strip().lower()
             if keyword and part.category is not None and keyword in (part.category.pathstring or '').lower():
                 return True
-            wanted = {names[k].lower() for k in ('curve', 'cbias', 'capacitance') if names.get(k)}
+            detection = (self.get_setting('DETECTION_PARAMETER') or '').strip() or names['capacitance']
+            wanted = {name.lower() for name in (names['curve'], names['cbias'], detection) if name}
             return bool(wanted & self.parameter_template_names(part))
         except Exception:
             logger.exception('cbias: could not check whether part %s is a capacitor', pk)

@@ -86,6 +86,13 @@ The panel appears on a part when its category path contains `capacitor` (case do
 a `Capacitance`, `Cbias` or `Cbias Curve` parameter. The parameter names and the category keyword can be changed in
 the plugin's settings.
 
+If capacitors and resistors both store their nominal value in `Value`, set **Capacitance parameter** to
+`Value` and **Capacitor detection parameter** to a capacitor-specific template such as `Capacitor Type`.
+The panel still reads its nominal capacitance from `Value`. For detection, the named template replaces
+the nominal parameter check. Its presence is enough, regardless of its value. A matching category path,
+Cbias parameter or curve parameter also enables the panel. Leave the detection setting blank to keep
+the existing behaviour.
+
 In use on an InvenTree 1.1+ server (Python 3.14); written against InvenTree's 0.18 plugin interface. On 1.1+ the
 panel reads `/api/parameter/` (parameters for every model), and on older servers it falls back to
 `/api/part/parameter/`. It reads through the logged-in user's own API
